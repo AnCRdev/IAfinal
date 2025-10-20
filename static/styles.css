@@ -1,0 +1,40 @@
+/* Paleta: Indigo, Cyan, Slate */
+:root {
+  --indigo: #4f46e5;
+  --indigo-soft: #e0e7ff;
+  --indigo-dark: #3730a3;
+  --cyan: #06b6d4;
+  --cyan-soft: #cffafe;
+  --slate: #0f172a;
+  --slate-soft: #e2e8f0;
+  --slate-dark: #0b1220;
+}
+
+.bg-indigo { background-color: var(--indigo) !important; }
+.bg-cyan { background-color: var(--cyan) !important; }
+.bg-slate { background-color: var(--slate) !important; color: #e5e7eb; }
+.bg-slate-dark { background-color: var(--slate-dark) !important; color: #94a3b8; }
+.bg-indigo-soft { background-color: var(--indigo-soft) !important; }
+.bg-cyan-soft { background-color: var(--cyan-soft) !important; }
+.bg-slate-soft { background-color: var(--slate-soft) !important; }
+
+.bg-gradient-indigo {
+  background: linear-gradient(90deg, var(--indigo-dark), var(--indigo));
+}
+
+.btn-indigo {
+  background-color: var(--indigo);
+  color: #fff;
+  border: none;
+}
+.btn-indigo:hover { background-color: var(--indigo-dark); color: #fff; }
+
+.btn-outline-indigo {
+  border-color: var(--indigo);
+  color: var(--indigo);
+}
+.btn-outline-indigo:hover { background-color: var(--indigo); color: #fff; }
+
+.card { border-radius: 12px; }
+
+.recommend-item { border-left: 3px solid var(--cyan); padding-left: 8px; margin-bottom: 8px; }

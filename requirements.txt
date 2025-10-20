@@ -1,0 +1,9 @@
+google-generativeai>=0.6.0
+arxiv>=2.1.0
+gspread>=6.1.0
+google-auth>=2.35.0
+python-dotenv>=1.0.1
+notion-client>=2.2.1
+flask>=3.0.0
+nltk>=3.9.1
+deep-translator>=1.11.4

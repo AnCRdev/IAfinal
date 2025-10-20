@@ -1,0 +1,145 @@
+Nombre del Proyecto: Synapse Mentor: Agente de Curación y Guía Académica 
+Adaptativa 
+
+El nombre refleja su doble utilidad: Synapse (sinapsis) alude a la conexión de ideas y 
+conocimientos, mientras que Mentor destaca su función como guía personalizado. El 
+subtítulo aclara su propósito (curar contenido y guiar el aprendizaje) y su principal 
+característica (se adapta al usuario). 
+
+Resumen: 
+
+Synapse Mentor es un agente de software automatizado, construido sobre la plataforma 
+n8n, diseñado para resolver la sobrecarga de información en la investigación académica. 
+El agente busca artículos científicos (papers) en bases de datos públicas como arXiv, 
+basándose en un tema y el nivel de conocimiento del usuario (principiante, intermedio, 
+experto). Utiliza un modelo de lenguaje avanzado (como GPT) en un proceso de dos 
+fases: primero, un análisis rápido para filtrar y descartar papers irrelevantes; segundo, 
+un análisis profundo de los resultados pertinentes. Este análisis final no solo resume el 
+paper, sino que también identifica los conocimientos previos necesarios para 
+comprenderlo y sugiere lecturas fundamentales o complementarias, creando una ruta de 
+aprendizaje personalizada para el usuario. 
+
+ Integrantes 
+
+•  Chavez Mamani Jose Eduardo 
+•  Callacondo Acero Juan Pablo 
+•  Colquehuanca Rojas Carlos Andree 
+•  Carrasco Yupanqui Edilza Luz 
+
+ Problema a Resolver 
+
+•  Ámbito: Académico, científico y de desarrollo profesional, afectando a 
+estudiantes, investigadores, y profesionales que necesitan mantenerse 
+actualizados en campos de rápida evolución. 
+
+•  Observaciones Fácticas: 
+
+1.  Sobrecarga de Información: Diariamente se publican miles de artículos 
+
+científicos. Para un individuo, es materialmente imposible revisar 
+manualmente todo lo que se publica en su campo, lo que lleva a la 
+pérdida de información valiosa. 
+
+2.  Barrera de Entrada: Muchos papers avanzados presuponen un alto 
+
+nivel de conocimiento previo. Un estudiante o un profesional cambiando 
+de campo puede encontrar estos textos incomprensibles sin una guía 
+sobre qué conceptos básicos debe dominar primero. 
+
+3.  Proceso de Selección Ineficiente: El método tradicional implica buscar 
+por palabras clave, leer docenas de resúmenes (abstracts), descargar los 
+más prometedores y luego, a menudo, descubrir que no eran exactamente 
+lo que se buscaba. Este proceso consume una cantidad desproporcionada 
+de tiempo y esfuerzo. 
+
+ 
+ 
+•  Oportunidad de Aplicación: Un agente automatizado ataca estos tres puntos 
+
+directamente. Actúa como un asistente de investigación personal que realiza el 
+trabajo tedioso de búsqueda y filtrado inicial. Al añadir una capa de "tutoría" 
+(identificando prerrequisitos y sugiriendo lecturas), acelera drásticamente la 
+curva de aprendizaje y permite al usuario concentrarse en comprender el 
+material más relevante, en lugar de perderse buscando por dónde empezar. 
+
+ Componentes que se Utilizarán 
+
+•  Plataforma de Automatización (Core): n8n (en su versión Cloud o auto-
+
+alojada). Será el cerebro que orquesta todo el flujo de trabajo, conectando los 
+diferentes servicios a través de sus nodos. 
+
+•  Modelo de Inteligencia Artificial: API de OpenAI (GPT-4 / GPT-3.5 
+Turbo). Se utilizará para el análisis, resumen, filtrado y generación de 
+recomendaciones. Es el componente que aporta la "inteligencia" al agente. 
+•  Fuentes de Datos: APIs públicas de repositorios académicos. Inicialmente se 
+usará la API de arXiv por su gratuidad y facilidad de acceso para papers de 
+ciencia, tecnología, ingeniería y matemáticas (STEM). 
+
+•  Almacenamiento y Visualización de Datos: Google Sheets o Notion. Se 
+
+utilizarán como una base de datos de "destino" donde el agente guardará los 
+resultados de los análisis de forma estructurada y fácil de consultar para el 
+usuario final. 
+
+•  Lenguajes y Formatos: 
+
+o  JSON: Será el formato principal para la transferencia de datos entre los 
+
+nodos y las APIs. 
+
+o  JavaScript: Se podría utilizar de forma opcional dentro del nodo Code 
+de n8n para realizar transformaciones de datos más complejas que los 
+nodos básicos no permitan. 
+
+Solución Esperada 
+
+El agente final será un flujo de trabajo en n8n que, al ser ejecutado, realizará las 
+siguientes funciones: 
+
+1.  Entrada Personalizada: El usuario inicia el flujo proporcionando dos datos: un 
+tema de investigación y su nivel de conocimiento (principiante, intermedio, 
+experto). 
+
+2.  Búsqueda y Filtrado Automático: El agente consultará la API de arXiv, 
+
+obtendrá una lista de papers recientes y utilizará una primera llamada a la IA 
+para descartar aquellos que no sean estrictamente relevantes al tema. 
+
+3.  Análisis y Guía Detallada: Para cada paper relevante, el agente generará un 
+
+informe completo que incluye: 
+o  Un resumen detallado. 
+
+o  La contribución principal del estudio. 
+
+o  Una lista de los conocimientos previos necesarios para entenderlo. 
+
+o  Una lista de lecturas recomendadas (papers o artículos) adaptadas al 
+
+nivel del usuario. 
+
+ 
+4.  Salida Estructurada: Todos estos informes se registrarán automáticamente 
+
+como nuevas filas en una hoja de Google Sheets o como nuevas entradas en una 
+base de datos de Notion. 
+
+Pruebas de Éxito: 
+
+•  Prueba de Relevancia: El agente debe filtrar con una precisión superior al 85%. 
+
+Si se le proveen 10 papers de los cuales 3 son irrelevantes, el agente debe 
+identificarlos y descartarlos correctamente. 
+
+•  Prueba de Calidad de Guía: Un usuario humano evaluará la calidad de la "guía 
+de aprendizaje". Los "conocimientos previos" identificados por la IA deben ser 
+lógicos y las "lecturas recomendadas" para un principiante deben ser 
+notablemente más introductorias que las sugeridas a un experto. 
+
+•  Prueba de Integridad del Flujo: El agente debe completar un ciclo completo 
+(desde la entrada del usuario hasta el registro en Google Sheets) sin errores 
+manuales para una búsqueda que devuelva hasta 15 papers. 
+
+ 
+

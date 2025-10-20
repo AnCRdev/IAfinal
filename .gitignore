@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Env and secrets
+.env
+protean-vigil-460704-g1-b3cf844d5ede.json
+
+# Generated data
+outputs.csv
+
+# IDE/OS
+.vscode/
+.DS_Store
+Thumbs.db

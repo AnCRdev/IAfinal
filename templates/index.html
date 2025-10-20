@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <!-- Tarjeta de Estados -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-indigo text-white fw-semibold">Estado del Sistema</div>
+      <div class="card-body">
+        <div class="mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">Notion</div>
+              {% if status.notion.enabled %}
+                <div class="small text-muted">Database: {{ status.notion.database_id }} · Páginas: {{ status.notion.count }}</div>
+              {% else %}
+                <div class="small text-muted">Integración no configurada o sin acceso</div>
+              {% endif %}
+            </div>
+            <span class="badge {{ 'bg-success' if status.notion.enabled else 'bg-secondary' }}">{{ 'Activo' if status.notion.enabled else 'Deshabilitado' }}</span>
+          </div>
+        </div>
+        <hr>
+        <div class="mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">Google Sheets</div>
+              {% if status.sheets.enabled %}
+                <div class="small text-muted">Spreadsheet ID: {{ status.sheets.spreadsheet_id }}</div>
+              {% else %}
+                <div class="small text-muted">Sin credenciales o Spreadsheet no accesible</div>
+              {% endif %}
+            </div>
+            <span class="badge {{ 'bg-success' if status.sheets.enabled else 'bg-secondary' }}">{{ 'Activo' if status.sheets.enabled else 'Deshabilitado' }}</span>
+          </div>
+        </div>
+        <hr>
+        <div class="mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">CSV</div>
+              <div class="small text-muted">Ruta: {{ status.csv.path }} · Registros: {{ status.csv.count }}</div>
+            </div>
+            <span class="badge {{ 'bg-success' if status.csv.exists else 'bg-secondary' }}">{{ 'Disponible' if status.csv.exists else 'No encontrado' }}</span>
+          </div>
+        </div>
+        <hr>
+        <div class="mb-1">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">IA</div>
+              {% if status.gemini.enabled %}
+                <div class="small text-muted">Gemini activado</div>
+              {% elif status.gemini.available %}
+                <div class="small text-muted">Gemini disponible pero desactivado (heurístico)</div>
+              {% else %}
+                <div class="small text-muted">Heurístico local (sin configuración de Gemini)</div>
+              {% endif %}
+            </div>
+            <span class="badge {{ 'bg-success' if status.gemini.enabled else 'bg-secondary' }}">{{ 'Activo' if status.gemini.enabled else 'Heurístico' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-cyan text-white fw-semibold">Buscar y Analizar Papers</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('run') }}">
+          <div class="mb-3">
+            <label for="tema" class="form-label">Tema de investigación</label>
+            <input type="text" class="form-control" id="tema" name="tema" placeholder="Ej: transformer, pygame" value="{{ defaults.tema }}">
+          </div>
+          <div class="mb-3">
+            <label for="nivel" class="form-label">Nivel</label>
+            <select class="form-select" id="nivel" name="nivel">
+              <option value="principiante" {% if defaults.nivel=='principiante' %}selected{% endif %}>Principiante</option>
+              <option value="intermedio" {% if defaults.nivel=='intermedio' %}selected{% endif %}>Intermedio</option>
+              <option value="experto" {% if defaults.nivel=='experto' %}selected{% endif %}>Experto</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="max" class="form-label">Máximo de papers</label>
+            <input type="number" class="form-control" id="max" name="max" min="1" max="100" value="{{ defaults.max }}">
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="use_gemini" name="use_gemini" {% if defaults.use_gemini %}checked{% endif %}>
+            <label class="form-check-label" for="use_gemini">Usar IA avanzada (Gemini)</label>
+            <div class="small text-muted">Desmarca para evitar gastar tokens; usa heurística local.</div>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-indigo">Ejecutar Pipeline</button>
+          </div>
+          <p class="text-muted mt-2 small">El proceso incluye: búsqueda arXiv → filtro rápido → análisis → persistencia (Sheets/CSV/Notion).</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-indigo text-white fw-semibold">Resultados</div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="small text-muted">Mostrando top 5 por score</div>
+          <div>
+            {% if not ui_show_history %}
+              <a href="{{ url_for('index') }}?show_history=1" class="btn btn-sm btn-outline-indigo me-2">Ver historial</a>
+            {% else %}
+              <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary me-2">Ocultar historial</a>
+            {% endif %}
+            {% if others_count > 0 %}
+              {% if not ui_show_others %}
+                <a href="{{ url_for('index') }}?show_others=1{% if ui_show_history %}&show_history=1{% endif %}" class="btn btn-sm btn-outline-cyan">Ver otros relevantes ({{ others_count }})</a>
+              {% else %}
+                <a href="{{ url_for('index') }}{% if ui_show_history %}?show_history=1{% endif %}" class="btn btn-sm btn-outline-secondary">Ocultar otros</a>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% if recent %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Tema</th>
+                  <th>Nivel</th>
+                  <th>Título</th>
+                  <th>Score</th>
+                  <th>URL</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in recent %}
+                <tr>
+                  <td><span class="badge bg-cyan-soft text-dark">{{ r.topic }}</span></td>
+                  <td><span class="badge bg-indigo-soft text-dark">{{ r.level }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ r.paper_title }}</div>
+                    <div class="text-muted small">{{ r.reason }}</div>
+                  </td>
+                  <td><span class="badge bg-success">{{ '%.2f'|format(r.score|float) }}</span></td>
+                  <td><a href="{{ r.paper_url }}" target="_blank" class="btn btn-sm btn-outline-indigo">Abrir</a></td>
+                </tr>
+                <tr>
+                  <td colspan="5">
+                    <details>
+                      <summary class="text-secondary">Ver análisis</summary>
+                      <div class="mt-2">
+                        <div><span class="fw-semibold">Resumen:</span> {{ r.summary }}</div>
+                        <div class="mt-1"><span class="fw-semibold">Contribución:</span> {{ r.contribution }}</div>
+                        <div class="mt-1"><span class="fw-semibold">Prerequisitos:</span>
+                          {% for p in r.prerequisites_list %}
+                            <span class="badge bg-slate-soft text-dark me-1">{{ p }}</span>
+                          {% endfor %}
+                        </div>
+                        <div class="mt-2">
+                          <span class="fw-semibold">Recomendaciones:</span>
+                          <div class="row mt-1">
+                            {% for lvl, items in r.recommendations.items() %}
+                              <div class="col-md-4">
+                                <div class="text-uppercase small text-muted">{{ lvl }}</div>
+                                {% for item in items %}
+                                  <div class="recommend-item">
+                                    <div class="fw-semibold">{{ item.title }}</div>
+                                    <div class="small text-muted">{{ item.type }}</div>
+                                    {% if item.link %}<a href="{{ item.link }}" target="_blank" class="small">link</a>{% endif %}
+                                    <div class="small">{{ item.reason }}</div>
+                                  </div>
+                                {% endfor %}
+                              </div>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted">No hay resultados aún. Ejecuta el pipeline con el formulario.</p>
+        {% endif %}
+
+        {% if ui_show_others and others %}
+          <hr>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="fw-semibold">Otros relevantes ({{ others|length }})</div>
+            <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">Ocultar otros</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Tema</th>
+                  <th>Nivel</th>
+                  <th>Título</th>
+                  <th>Score</th>
+                  <th>URL</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in others %}
+                <tr>
+                  <td><span class="badge bg-cyan-soft text-dark">{{ r.topic }}</span></td>
+                  <td><span class="badge bg-indigo-soft text-dark">{{ r.level }}</span></td>
+                  <td>
+                    <div class="fw-semibold">{{ r.paper_title }}</div>
+                    <div class="text-muted small">{{ r.reason }}</div>
+                  </td>
+                  <td><span class="badge bg-success">{{ '%.2f'|format(r.score|float) }}</span></td>
+                  <td><a href="{{ r.paper_url }}" target="_blank" class="btn btn-sm btn-outline-indigo">Abrir</a></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
